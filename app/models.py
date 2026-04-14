@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -19,10 +21,10 @@ class IngestResponse(BaseModel):
 class AskRequest(BaseModel):
     question: str
     collection_name: str | None = None
-    chunking_strategy: str = "fixed"
+    chunking_strategy: Literal["fixed", "semantic"] = "fixed"
 
 
 class AskResponse(BaseModel):
     answer: str
     source_documents: list[str]
-    evaluation_scores: dict | None = None
+    evaluation_scores: dict[str, float] | None = None
