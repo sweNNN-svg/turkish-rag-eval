@@ -7,7 +7,7 @@ services:
             - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
             - QDRANT_HOST=qdrant
             - QDRANT_PORT=6333
-            - POSTGRES_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+            - POSTGRES_URL=postgresql://${POSTGRES_USER:?POSTGRES_USER zorunludur}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD zorunludur}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB zorunludur}
         depends_on:
             - qdrant
             - postgres

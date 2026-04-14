@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class HealthResponse(BaseModel):
@@ -9,18 +9,18 @@ class HealthResponse(BaseModel):
 
 
 class IngestRequest(BaseModel):
-    collection_name: str | None = None
+    collection_name: str | None = Field(default=None, min_length=1)
 
 
 class IngestResponse(BaseModel):
     message: str
-    chunks_processed: int
+    chunks_processed: int = Field(ge=0)
     collection_name: str
 
 
 class AskRequest(BaseModel):
-    question: str
-    collection_name: str | None = None
+    question: str = Field(min_length=1)
+    collection_name: str | None = Field(default=None, min_length=1)
     chunking_strategy: Literal["fixed", "semantic"] = "fixed"
 
 
