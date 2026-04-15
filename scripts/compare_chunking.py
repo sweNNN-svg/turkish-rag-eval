@@ -105,7 +105,7 @@ STRATEGIES = ["fixed", "semantic"]
 
 
 
-def _safe_avg(values: list[float | None]) -> float:
+def _safe_avg(values: list[float | None]) -> float | None:
 
     """None olmayan değerlerin ortalamasını al."""
 
@@ -198,7 +198,7 @@ def run_comparison() -> dict:
 
                     "answer_relevancy": None,
 
-                    "latency_ms": 0,
+                    "latency_ms": None,
 
                 })
 
@@ -218,11 +218,11 @@ def run_comparison() -> dict:
 
             ),
 
-            "avg_latency_ms": round(
+            "avg_latency_ms": _safe_avg(
 
-                sum(s["latency_ms"] for s in strategy_scores)
+                [float(s["latency_ms"]) if s["latency_ms"] is not None else None
 
-                / len(strategy_scores)
+                 for s in strategy_scores]
 
             ),
 
