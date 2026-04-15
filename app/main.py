@@ -1,11 +1,14 @@
 import logging
 import tempfile
+import time
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from app.chain import ask
 from app.config import get_settings
+from app.database import init_db, save_eval_result
+from app.evaluator import run_evaluation
 from app.ingest import get_chunks, parse_document
 from app.models import AskRequest, AskResponse, HealthResponse, IngestResponse
 from app.vectorstore import store_documents
@@ -20,6 +23,12 @@ app = FastAPI(
     description="RAG pipeline with evaluation for Turkish documents",
     version=settings.app_version,
 )
+
+
+@app.on_event("startup")
+async def startup_event() -> None:
+    """Uygulama başladığında DB'yi başlat."""
+    init_db()
 
 
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
@@ -62,15 +71,38 @@ async def _save_upload_to_temp(file: UploadFile) -> Path:
 
 @app.post("/ask", response_model=AskResponse)
 async def ask_question(request: AskRequest) -> AskResponse:
-    """Soruyu yanıtla."""
+    """Soruyu yanıtla ve evaluation metriklerini kaydet."""
+    collection = request.collection_name or "turkish_rag"
+    strategy = request.chunking_strategy
     try:
+        start = time.time()
         answer, sources = ask(
             question=request.question,
-            collection_name=request.collection_name or "turkish_rag",
+            collection_name=collection,
         )
+        latency_ms = int((time.time() - start) * 1000)
+
+        scores = run_evaluation(
+            question=request.question,
+            answer=answer,
+            contexts=sources,
+        )
+
+        save_eval_result(
+            question=request.question,
+            answer=answer,
+            collection_name=collection,
+            chunking_strategy=strategy,
+            faithfulness=scores["faithfulness"],
+            answer_relevancy=scores["answer_relevancy"],
+            context_precision=scores["context_precision"],
+            latency_ms=latency_ms,
+        )
+
         return AskResponse(
             answer=answer,
             source_documents=sources,
+            evaluation_scores=scores,
         )
     except RuntimeError as e:
         logger.error("Soru yanıtlama hatası: %s", e)
