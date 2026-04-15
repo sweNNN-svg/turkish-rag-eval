@@ -53,6 +53,7 @@ def get_retriever(collection_name: str, k: int | None = None):
     """Qdrant retriever döndür."""
     try:
         client = get_qdrant_client()
+        settings = get_settings()
         embeddings = get_embeddings()
         vectorstore = QdrantVectorStore(
             client=client,
