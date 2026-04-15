@@ -29,7 +29,7 @@ load_dotenv()
 from app.chain import ask  # noqa: E402
 from app.evaluator import run_evaluation  # noqa: E402
 from app.ingest import get_chunks  # noqa: E402
-from app.vectorstore import store_documents  # noqa: E402
+from app.vectorstore import get_qdrant_client, store_documents  # noqa: E402
 
 SAMPLE_TEXT = """
 
@@ -111,7 +111,7 @@ def _safe_avg(values: list[float | None]) -> float:
 
     valid = [v for v in values if v is not None]
 
-    return round(sum(valid) / len(valid), 4) if valid else 0.0
+    return round(sum(valid) / len(valid), 4) if valid else None
 
 
 
@@ -143,6 +143,9 @@ def run_comparison() -> dict:
 
 
 
+        client = get_qdrant_client()
+        if collection_name in [c.name for c in client.get_collections().collections]:
+            client.delete_collection(collection_name)
         store_documents(chunks, collection_name)
 
         print(f"Qdrant'a yazıldı: {collection_name}")
