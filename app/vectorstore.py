@@ -35,7 +35,6 @@ def store_documents(
 ) -> int:
     """Dökümanları embed edip Qdrant'a yaz."""
     try:
-        settings = get_settings()
         client = get_qdrant_client()
         ensure_collection(client, collection_name)
         embeddings = get_embeddings()
@@ -53,7 +52,6 @@ def store_documents(
 def get_retriever(collection_name: str, k: int | None = None):
     """Qdrant retriever döndür."""
     try:
-        settings = get_settings()
         client = get_qdrant_client()
         embeddings = get_embeddings()
         vectorstore = QdrantVectorStore(
