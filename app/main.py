@@ -4,9 +4,10 @@ from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
+from app.chain import ask
 from app.config import get_settings
 from app.ingest import get_chunks, parse_document
-from app.models import HealthResponse, IngestResponse
+from app.models import AskRequest, AskResponse, HealthResponse, IngestResponse
 from app.vectorstore import store_documents
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,26 @@ async def _save_upload_to_temp(file: UploadFile) -> Path:
             tmp.write(chunk)
 
         return Path(tmp.name)
+
+
+@app.post("/ask", response_model=AskResponse)
+async def ask_question(request: AskRequest) -> AskResponse:
+    """Soruyu yanıtla."""
+    try:
+        answer, sources = ask(
+            question=request.question,
+            collection_name=request.collection_name or "turkish_rag",
+        )
+        return AskResponse(
+            answer=answer,
+            source_documents=sources,
+        )
+    except RuntimeError as e:
+        logger.error("Soru yanıtlama hatası: %s", e)
+        raise HTTPException(
+            status_code=500,
+            detail="Soru yanıtlanırken bir hata oluştu.",
+        ) from e
 
 
 @app.get("/health", response_model=HealthResponse)
