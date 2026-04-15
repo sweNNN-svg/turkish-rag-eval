@@ -1,9 +1,18 @@
-from fastapi import FastAPI
+import logging
+import tempfile
+from pathlib import Path
+
+from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from app.config import get_settings
-from app.models import HealthResponse
+from app.ingest import get_chunks, parse_document
+from app.models import HealthResponse, IngestResponse
+from app.vectorstore import store_documents
+
+logger = logging.getLogger(__name__)
 
 settings = get_settings()
+
 
 app = FastAPI(
     title="Turkish Enterprise RAG",
@@ -12,6 +21,96 @@ app = FastAPI(
 )
 
 
+MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
+
+ALLOWED_CONTENT_TYPES = {
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+}
+
+ALLOWED_EXTENSIONS = {".pdf", ".docx"}
+
+
+async def _save_upload_to_temp(file: UploadFile) -> Path:
+    """Yüklenen dosyayı geçici dosyaya yaz, boyut limitini kontrol et."""
+
+    if not file.filename:
+        raise ValueError("Dosya adı gerekli.")
+
+    suffix = Path(file.filename).suffix.lower()
+
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise ValueError(f"Desteklenmeyen dosya uzantısı: {suffix}")
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+        total_bytes = 0
+
+        while chunk := await file.read(1024 * 1024):
+            total_bytes += len(chunk)
+
+            if total_bytes > MAX_FILE_SIZE:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Dosya çok büyük. Maksimum 25 MB.",
+                )
+
+            tmp.write(chunk)
+
+        return Path(tmp.name)
+
+
 @app.get("/health", response_model=HealthResponse)
-async def health_check():
+async def health_check() -> HealthResponse:
+    """Sistem sağlık kontrolü."""
+
     return HealthResponse(status="ok", version=settings.app_version)
+
+
+@app.post("/ingest", response_model=IngestResponse)
+async def ingest_document(
+    file: UploadFile = File(...),
+    collection_name: str = "turkish_rag",
+    chunking_strategy: str = "fixed",
+) -> IngestResponse:
+    """Döküman yükle, parse et, chunk'la, Qdrant'a yaz."""
+
+    if file.content_type not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(
+            status_code=415,
+            detail=f"Desteklenmeyen dosya tipi: {file.content_type}",
+        )
+
+    tmp_path: Path | None = None
+
+    try:
+        tmp_path = await _save_upload_to_temp(file)
+
+        text = parse_document(tmp_path)
+
+        chunks = get_chunks(text, chunking_strategy)
+
+        stored = store_documents(chunks, collection_name)
+
+        return IngestResponse(
+            message="Döküman başarıyla işlendi.",
+            chunks_processed=stored,
+            collection_name=collection_name,
+        )
+
+    except HTTPException:
+        raise
+
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e)) from e
+
+    except RuntimeError as e:
+        logger.error("Döküman işleme hatası: %s", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Döküman işlenirken sunucu tarafında bir hata oluştu.",
+        ) from e
+
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
