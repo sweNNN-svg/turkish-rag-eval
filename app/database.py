@@ -1,15 +1,9 @@
 
 import logging
 
-
-
 import psycopg2
 
-
-
 from app.config import get_settings
-
-
 
 logger = logging.getLogger(__name__)
 
