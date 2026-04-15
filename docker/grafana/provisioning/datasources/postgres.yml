@@ -1,0 +1,14 @@
+apiVersion: 1
+
+datasources:
+    - name: PostgreSQL
+      type: postgres
+      url: postgres:5432
+      database: ragdb
+      user: raguser
+      secureJsonData:
+          password: ragpass
+      jsonData:
+          sslmode: disable
+          postgresVersion: 1600
+      isDefault: true
