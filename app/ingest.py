@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 from docx import Document as DocxDocument
 from langchain_core.documents import Document
@@ -109,7 +110,7 @@ def chunk_semantic(text: str) -> list[Document]:
         raise RuntimeError(f"Semantic chunking başarısız: {e}") from e
 
 
-def get_chunks(text: str, strategy: str = "fixed") -> list[Document]:
+def get_chunks(text: str, strategy: Literal["fixed", "semantic"] = "fixed") -> list[Document]:
     """Strateji adına göre chunking fonksiyonunu çağır."""
 
     strategies = {
