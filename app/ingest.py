@@ -20,8 +20,13 @@ def parse_pdf(file_path: Path) -> str:
 
 def parse_docx(file_path: Path) -> str:
     """DOCX dosyasından düz metin çıkar."""
-    doc = DocxDocument(str(file_path))
-    return "\n".join(para.text for para in doc.paragraphs if para.text.strip())
+    try:
+        doc = DocxDocument(str(file_path))
+        return "\n".join(para.text for para in doc.paragraphs if para.text.strip())
+    except FileNotFoundError:
+        raise FileNotFoundError(f"DOCX dosyası bulunamadı: {file_path}")
+    except Exception as e:
+        raise ValueError(f"DOCX dosyası okunamadı: {file_path}. Hata: {e}")
 
 
 def parse_document(file_path: Path) -> str:
@@ -29,7 +34,7 @@ def parse_document(file_path: Path) -> str:
     suffix = file_path.suffix.lower()
     if suffix == ".pdf":
         return parse_pdf(file_path)
-    if suffix in (".docx", ".doc"):
+    if suffix == ".docx":
         return parse_docx(file_path)
     raise ValueError(f"Desteklenmeyen dosya formatı: {suffix}")
 
