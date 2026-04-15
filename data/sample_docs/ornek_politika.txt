@@ -1,0 +1,16 @@
+Şirket Veri Güvenliği Politikası
+
+1. Giriş
+Bu politika, şirketimizin veri güvenliği standartlarını tanımlar.
+
+2. Kapsam
+Bu politika tüm çalışanları ve sistemleri kapsar.
+
+3. Veri Sınıflandırması
+Veriler üç kategoride sınıflandırılır: gizli, dahili ve genel.
+
+4. Erişim Kontrolü
+Gizli verilere yalnızca yetkili personel erişebilir.
+
+5. Şifreleme
+Tüm gizli veriler AES-256 ile şifrelenir.
