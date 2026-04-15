@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     embedding_model: str = "text-embedding-3-small"
     top_k: int = Field(default=4, gt=0)
     app_version: str = "0.1.0"
+    openai_api_key: SecretStr
 
     class Config:
         env_file = ".env"
