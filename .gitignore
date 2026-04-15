@@ -10,3 +10,4 @@ dist/
 *.log
 data/uploads/
 .venv/
+data/sample_docs/*.pdf
