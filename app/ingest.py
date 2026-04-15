@@ -63,31 +63,50 @@ def parse_document(file_path: Path) -> str:
     raise ValueError(f"Desteklenmeyen dosya formatı: {suffix}")
 
 
+def _build_splitter(
+    separators: list[str] | None = None,
+) -> RecursiveCharacterTextSplitter:
+    """Ayarlardan splitter oluştur."""
+
+    try:
+        settings = get_settings()
+
+        kwargs: dict = {
+            "chunk_size": settings.chunk_size,
+            "chunk_overlap": settings.chunk_overlap,
+        }
+
+        if separators is not None:
+            kwargs["separators"] = separators
+
+        return RecursiveCharacterTextSplitter(**kwargs)
+
+    except Exception as e:
+        raise RuntimeError(f"Chunk splitter oluşturulamadı: {e}") from e
+
+
 def chunk_fixed(text: str) -> list[Document]:
     """Sabit boyutlu chunking stratejisi."""
 
-    settings = get_settings()
+    try:
+        splitter = _build_splitter()
 
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=settings.chunk_size,
-        chunk_overlap=settings.chunk_overlap,
-    )
+        return splitter.create_documents([text])
 
-    return splitter.create_documents([text])
+    except Exception as e:
+        raise RuntimeError(f"Fixed chunking başarısız: {e}") from e
 
 
 def chunk_semantic(text: str) -> list[Document]:
     """Cümle sınırlarını dikkate alan chunking stratejisi."""
 
-    settings = get_settings()
+    try:
+        splitter = _build_splitter(separators=["\n\n", "\n", ". ", "! ", "? ", " ", ""])
 
-    splitter = RecursiveCharacterTextSplitter(
-        chunk_size=settings.chunk_size,
-        chunk_overlap=settings.chunk_overlap,
-        separators=["\n\n", "\n", ". ", "! ", "? ", " ", ""],
-    )
+        return splitter.create_documents([text])
 
-    return splitter.create_documents([text])
+    except Exception as e:
+        raise RuntimeError(f"Semantic chunking başarısız: {e}") from e
 
 
 def get_chunks(text: str, strategy: str = "fixed") -> list[Document]:
