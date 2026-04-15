@@ -11,3 +11,4 @@ dist/
 data/uploads/
 .venv/
 data/sample_docs/*.pdf
+scripts/comparison_results.json
