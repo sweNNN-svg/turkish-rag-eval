@@ -27,4 +27,4 @@ class AskRequest(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     source_documents: list[str]
-    evaluation_scores: dict[str, float] | None = None
+    evaluation_scores: dict[str, float | None] | None = None
