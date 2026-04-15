@@ -110,7 +110,9 @@ def chunk_semantic(text: str) -> list[Document]:
         raise RuntimeError(f"Semantic chunking başarısız: {e}") from e
 
 
-def get_chunks(text: str, strategy: Literal["fixed", "semantic"] = "fixed") -> list[Document]:
+def get_chunks(
+    text: str, strategy: Literal["fixed", "semantic"] = "fixed"
+) -> list[Document]:
     """Strateji adına göre chunking fonksiyonunu çağır."""
 
     strategies = {
