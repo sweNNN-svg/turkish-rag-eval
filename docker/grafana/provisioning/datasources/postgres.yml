@@ -11,13 +11,13 @@ datasources:
 
     url: postgres:5432
 
-    database: ${POSTGRES_DB}
+    database: ragdb
 
-    user: ${POSTGRES_USER}
+    user: raguser
 
     secureJsonData:
 
-      password: ${POSTGRES_PASSWORD}
+      password: ragpass
 
     jsonData:
 

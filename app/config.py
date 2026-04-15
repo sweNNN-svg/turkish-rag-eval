@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     anthropic_model: str = "claude-haiku-4-5-20251001"
     ollama_embedding_model: str = "nomic-embed-text"
-    ollama_base_url: str = "http://localhost:11434"
+    ollama_base_url: str = "http://host.docker.internal:11434"
     openai_api_key: SecretStr
 
     class Config:

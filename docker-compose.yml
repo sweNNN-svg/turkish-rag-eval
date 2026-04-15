@@ -1,40 +1,65 @@
+
 services:
+
     api:
+
         build: .
 
         ports:
+
             - "8001:8000"
 
         environment:
+
             - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
 
             - QDRANT_HOST=qdrant
 
             - QDRANT_PORT=6333
 
+            - OPENAI_API_KEY=${OPENAI_API_KEY}
+            - OLLAMA_BASE_URL=${OLLAMA_BASE_URL}
+
             - POSTGRES_URL=postgresql://${POSTGRES_USER:?POSTGRES_USER zorunludur}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD zorunludur}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB zorunludur}
 
         depends_on:
+
             - qdrant
 
             - postgres
 
         volumes:
+
             - ./app:/app/app
 
+        networks:
+
+            - default
+
+            - ironclad_net
+
+
+
     qdrant:
+
         image: qdrant/qdrant:v1.17.1
 
         ports:
+
             - "6333:6333"
 
         volumes:
+
             - qdrant_data:/qdrant/storage
 
+
+
     postgres:
+
         image: postgres:16
 
         environment:
+
             POSTGRES_USER: ${POSTGRES_USER}
 
             POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -42,23 +67,31 @@ services:
             POSTGRES_DB: ${POSTGRES_DB}
 
         ports:
+
             - "5433:5432"
 
         volumes:
+
             - postgres_data:/var/lib/postgresql/data
 
+
+
     grafana:
+
         image: grafana/grafana:11.0.0
 
         ports:
+
             - "3001:3000"
 
         environment:
+
             - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
 
             - GF_USERS_ALLOW_SIGN_UP=false
 
         volumes:
+
             - grafana_data:/var/lib/grafana
 
             - ./docker/grafana/provisioning:/etc/grafana/provisioning
@@ -66,11 +99,30 @@ services:
             - ./docker/grafana/dashboards:/etc/grafana/dashboards
 
         depends_on:
+
             - postgres
 
+
+
 volumes:
+
     qdrant_data:
 
     postgres_data:
 
     grafana_data:
+
+
+
+networks:
+
+    default:
+
+        name: turkish-rag-eval_default
+
+    ironclad_net:
+
+        external: true
+
+        name: secure-llm-gateway_ironclad_net
+

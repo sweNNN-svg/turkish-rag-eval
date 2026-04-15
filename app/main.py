@@ -95,7 +95,6 @@ async def ask_question(request: AskRequest) -> AskResponse:
             chunking_strategy=strategy,
             faithfulness=scores["faithfulness"],
             answer_relevancy=scores["answer_relevancy"],
-            context_precision=scores["context_precision"],
             latency_ms=latency_ms,
         )
 
