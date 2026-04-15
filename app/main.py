@@ -1,5 +1,4 @@
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.ingest import get_chunks, parse_document
