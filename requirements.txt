@@ -17,5 +17,5 @@ langchain-qdrant==0.2.0
 python-multipart==0.0.22
 anthropic==0.40.0
 langchain-anthropic==0.3.0
-ragas==0.1.21
-datasets==2.21.0
+ragas==0.2.15
+datasets==3.2.0

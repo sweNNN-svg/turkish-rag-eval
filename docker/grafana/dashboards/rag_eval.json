@@ -1,0 +1,123 @@
+
+{
+
+  "title": "Turkish Enterprise RAG — Evaluation",
+
+  "uid": "rag-eval-001",
+
+  "version": 1,
+
+  "refresh": "30s",
+
+  "panels": [
+
+    {
+
+      "id": 1,
+
+      "title": "Faithfulness (zaman serisi)",
+
+      "type": "timeseries",
+
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+
+      "targets": [
+
+        {
+
+          "datasource": "PostgreSQL",
+
+          "rawSql": "SELECT created_at AS time, faithfulness AS value, chunking_strategy AS metric FROM eval_results WHERE faithfulness IS NOT NULL ORDER BY created_at",
+
+          "format": "time_series"
+
+        }
+
+      ]
+
+    },
+
+    {
+
+      "id": 2,
+
+      "title": "Answer Relevancy (zaman serisi)",
+
+      "type": "timeseries",
+
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+
+      "targets": [
+
+        {
+
+          "datasource": "PostgreSQL",
+
+          "rawSql": "SELECT created_at AS time, answer_relevancy AS value, chunking_strategy AS metric FROM eval_results WHERE answer_relevancy IS NOT NULL ORDER BY created_at",
+
+          "format": "time_series"
+
+        }
+
+      ]
+
+    },
+
+    {
+
+      "id": 3,
+
+      "title": "Chunking Stratejisi Karşılaştırması",
+
+      "type": "barchart",
+
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+
+      "targets": [
+
+        {
+
+          "datasource": "PostgreSQL",
+
+          "rawSql": "SELECT chunking_strategy, ROUND(AVG(faithfulness)::numeric, 4) AS avg_faithfulness, ROUND(AVG(answer_relevancy)::numeric, 4) AS avg_answer_relevancy FROM eval_results GROUP BY chunking_strategy",
+
+          "format": "table"
+
+        }
+
+      ]
+
+    },
+
+    {
+
+      "id": 4,
+
+      "title": "Ortalama Latency (ms)",
+
+      "type": "stat",
+
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+
+      "targets": [
+
+        {
+
+          "datasource": "PostgreSQL",
+
+          "rawSql": "SELECT chunking_strategy, ROUND(AVG(latency_ms)) AS avg_latency FROM eval_results GROUP BY chunking_strategy",
+
+          "format": "table"
+
+        }
+
+      ]
+
+    }
+
+  ],
+
+  "schemaVersion": 38
+
+}
+
