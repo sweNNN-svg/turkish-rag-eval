@@ -43,7 +43,7 @@ def run_evaluation(
 
     contexts: list[str],
 
-) -> dict[str, float]:
+) -> dict[str, float | None]:
 
     """RAGAS metriklerini hesapla."""
 
@@ -55,7 +55,7 @@ def run_evaluation(
 
             ChatAnthropic(
 
-                model="claude-haiku-4-5-20251001",
+                model=settings.anthropic_model,
 
                 api_key=settings.anthropic_api_key.get_secret_value(),
 
@@ -93,8 +93,6 @@ def run_evaluation(
 
             "answer_relevancy": _safe_float(result["answer_relevancy"]),
 
-            "context_precision": None,
-
         }
 
     except Exception as e:
@@ -106,8 +104,6 @@ def run_evaluation(
             "faithfulness": None,
 
             "answer_relevancy": None,
-
-            "context_precision": None,
 
         }
 
