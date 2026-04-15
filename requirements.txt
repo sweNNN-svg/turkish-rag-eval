@@ -14,3 +14,4 @@ langchain-openai==0.2.9
 openai==1.54.0
 qdrant-client==1.11.1
 langchain-qdrant==0.2.0
+python-multipart==0.0.9
