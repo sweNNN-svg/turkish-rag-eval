@@ -1,23 +1,13 @@
 
 import logging
 
-
-
 from datasets import Dataset
-
 from langchain_anthropic import ChatAnthropic
-
 from ragas import evaluate
-
 from ragas.llms import LangchainLLMWrapper
-
 from ragas.metrics import answer_relevancy, faithfulness
 
-
-
 from app.config import get_settings
-
-
 
 logger = logging.getLogger(__name__)
 

@@ -1,5 +1,5 @@
 from langchain_core.documents import Document
-from langchain_openai import OpenAIEmbeddings
+from langchain_ollama import OllamaEmbeddings
 from langchain_qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams
@@ -7,10 +7,8 @@ from qdrant_client.models import Distance, VectorParams
 from app.config import get_settings
 
 
-def get_embeddings() -> OpenAIEmbeddings:
-    """Embedding modelini döndür."""
-    settings = get_settings()
-    return OpenAIEmbeddings(model=settings.embedding_model)
+def get_embeddings():
+    return OllamaEmbeddings(model="nomic-embed-text", base_url="http://localhost:11434")
 
 
 def get_qdrant_client() -> QdrantClient:
@@ -25,7 +23,7 @@ def ensure_collection(client: QdrantClient, collection_name: str) -> None:
     if collection_name not in collections:
         client.create_collection(
             collection_name=collection_name,
-            vectors_config=VectorParams(size=1536, distance=Distance.COSINE),
+            vectors_config=VectorParams(size=768, distance=Distance.COSINE),
         )
 
 
